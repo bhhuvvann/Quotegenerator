@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Quote Generator</title>
+  <!-- Google Font: Poppins for a clean, modern look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reset default margins and use border-box for easier sizing */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Full-height gradient background; works on all screen sizes */
+    body {
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* Gradient: soft purple to teal, diagonal */
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #2dd4bf 100%);
+      padding: 1rem;
+    }
+
+    /* Wrapper keeps the card from stretching too wide on large screens */
+    .wrapper {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Quote card: white, rounded, shadow, responsive padding */
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    /* Quote text styling */
+    .quote-text {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #333;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+      min-height: 4rem;
+    }
+
+    /* Container for the quote so we can animate opacity without layout jump */
+    .quote-container {
+      opacity: 1;
+      /* Smooth fade-in when opacity changes (used by JS) */
+      transition: opacity 0.4s ease-in-out;
+    }
+
+    /* When JS adds this class, quote fades out then we swap text and remove it to fade in */
+    .quote-container.fade-out {
+      opacity: 0;
+    }
+
+    /* Decorative quotation mark; optional visual touch */
+    .quote-mark {
+      font-size: 3rem;
+      color: #667eea;
+      opacity: 0.5;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    /* New Quote button: matches gradient theme, clear hover state */
+    .btn {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 2rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    /* Responsive: smaller text and padding on small screens */
+    @media (max-width: 480px) {
+      .card {
+        padding: 1.5rem;
+      }
+      .quote-text {
+        font-size: 1.1rem;
+        min-height: 3.5rem;
+      }
+      .quote-mark {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <!-- Wrapper for quote so we can fade it in/out with CSS -->
+      <div class="quote-container" id="quoteContainer">
+        <div class="quote-mark">"</div>
+        <p class="quote-text" id="quoteText">Click the button below for a random quote.</p>
+      </div>
+      <button class="btn" id="newQuoteBtn" type="button">New Quote</button>
+    </div>
+  </div>
+
+  <script>
+    // ========== 1. QUOTES ARRAY ==========
+    // Store 10–15 short motivational quotes. We pick one at random each time.
+    const quotes = [
+      "The only way to do great work is to love what you do.",
+      "Believe you can and you're halfway there.",
+      "It does not matter how slowly you go as long as you do not stop.",
+      "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+      "The future belongs to those who believe in the beauty of their dreams.",
+      "Do what you can, with what you have, where you are.",
+      "You are never too old to set another goal or to dream a new dream.",
+      "Start where you are. Use what you have. Do what you can.",
+      "The only impossible journey is the one you never begin.",
+      "Your limitation—it's only your imagination.",
+      "Great things never come from comfort zones.",
+      "Dream it. Wish it. Do it.",
+      "Turn your wounds into wisdom.",
+      "Small steps every day lead to big results.",
+      "Be the change you wish to see in the world."
+    ];
+
+    // ========== 2. DOM ELEMENTS ==========
+    const quoteTextEl = document.getElementById('quoteText');
+    const quoteContainerEl = document.getElementById('quoteContainer');
+    const newQuoteBtn = document.getElementById('newQuoteBtn');
+
+    // ========== 3. SHOW A RANDOM QUOTE ==========
+    // Picks a random quote from the array and updates the text.
+    // Uses CSS transition: fade out -> change text -> fade in (see showQuoteWithFade).
+    function getRandomQuote() {
+      const randomIndex = Math.floor(Math.random() * quotes.length);
+      return quotes[randomIndex];
+    }
+
+    function showQuoteWithFade(newQuote) {
+      // Step 1: Add class to fade OUT (CSS transition runs)
+      quoteContainerEl.classList.add('fade-out');
+
+      // Step 2: After fade-out finishes, change text and fade back IN
+      setTimeout(function () {
+        quoteTextEl.textContent = newQuote;
+        quoteContainerEl.classList.remove('fade-out'); // opacity goes back to 1, so fade IN
+      }, 400); // Match the CSS transition duration (0.4s = 400ms)
+    }
+
+    function handleNewQuote() {
+      const quote = getRandomQuote();
+      showQuoteWithFade(quote);
+    }
+
+    // ========== 4. BUTTON CLICK ==========
+    newQuoteBtn.addEventListener('click', handleNewQuote);
+  </script>
+</body>
+</html>
